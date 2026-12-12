@@ -53,6 +53,10 @@ HTTP → MiniHttp → Api.Dispatch → (Watch.Matches? Watch.Handle : DispatchCo
 - 客户端预算必须**严格大于**桥侧预算（legacy 用 `TIMEOUT_FLOOR=25` 保证），否则超时会先断在客户端，看起来像"桥没回答"。
 - 写入口包括 `POST /units/{id}/{op}`、`POST /plot/*`、`POST /map/*`、`POST /time`、`POST /ui/hold` 和 `POST /campaign/*`。
 
+### 任务时间
+
+`GET /mission` 和 `sp_mission` 的只读字段 `radioForcesNormalTime` 表示游戏是否正因无线电剧情强制以正常速度运行。值为 `true` 时应等剧情结束后再恢复加速。任务场景外该值为 `false`。实际倍率和暂停状态分别读取 `timeCompression` 和 `paused`。
+
 ### 线性战役事件
 
 从 `GET /campaign/deployment` 的 `missions` 中找到已解锁的事件。简报和结局等非战斗事件的 `isMission` 为 `false`，`missionIndex` 为空。用完整的 `eventName` 选择，例如 `POST /campaign/select {"mission":"Mission4"}`。选择会触发游戏原生的阅读和解锁检查。若只想验证参数，加上 `"validate_only":true`。

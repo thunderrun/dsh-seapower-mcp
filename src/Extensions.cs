@@ -172,6 +172,7 @@ namespace SeaPowerAgentBridge
                 : (JToken)Tok(System.IO.Path.GetFileNameWithoutExtension(missionPath));
             o["paused"] = inMission && GameTime.IsPaused();
             o["timeCompression"] = inMission ? (JToken)GameTime.TimeCompression : (JToken)0;
+            o["radioForcesNormalTime"] = inMission && GameTime.RadioSequenceForcesNormalTime;
             // Preserve the legacy clock. It can include earlier sorties after a reload.
             // Use the same session clock as the player's plotting table for this run.
             o["elapsedSeconds"] = inMission ? GameTime.missionElapsedTime : 0.0;

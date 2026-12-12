@@ -166,6 +166,14 @@ class McpLifecycleDispatchTests(unittest.TestCase):
         for path in ("/mission/load", "/mission/save", "/campaign/load", "/campaign/save", "/campaign/play", "/campaign/ack"):
             self.assertGreaterEqual(mcp_server.timeout_for(path), 30.0, path)
 
+    def test_mission_radio_flag_survives_mcp_response(self):
+        for forced in (True, False):
+            reply = {"ok": True, "data": {"timeCompression": 1, "radioForcesNormalTime": forced}}
+            with mock.patch.object(mcp_server, "call", return_value=reply) as bridge:
+                result = mcp_server.TOOLS_BY_NAME["sp_mission"]["handler"]({})
+                bridge.assert_called_once_with("GET", "/mission")
+                self.assertIs(result["data"]["radioForcesNormalTime"], forced)
+
     def test_mission_and_campaign_tool_dispatch(self):
         cases = [
             ("sp_mission", {}, "GET", "/mission", None),
@@ -210,6 +218,7 @@ class CSharpLifecycleInvariantsTests(unittest.TestCase):
         mission = src[src.index("internal static JObject MissionState()"):src.index("internal static JObject MissionEvents(")]
         self.assertIn('o["elapsedSeconds"] = inMission ? GameTime.missionElapsedTime : 0.0;', mission)
         self.assertIn('o["missionSeconds"] = inMission ? GameTime.missionSessionTime : 0.0;', mission)
+        self.assertIn('o["radioForcesNormalTime"] = inMission && GameTime.RadioSequenceForcesNormalTime;', mission)
         self.assertIn('o["worldGeneration"] = SessionRegistry.WorldGeneration;', mission)
         self.assertIn('o["missionEnded"] = mm.MissionEnded;', mission)
         self.assertIn('o["debriefOpen"] = inMission && GetActiveDebriefViewModel() != null;', mission)
